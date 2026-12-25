@@ -1,3 +1,3 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Phones show the middle 72 of 108 dp, so the picture is fitted to that. -->
-<inset xmlns:android="http://schemas.android.com/apk/res/android" android:drawable="@drawable/icon_art" android:inset="16.6%" />
+<!-- The picture fills all 108 dp. Phones show the middle 72, so the ship keeps inside that. -->
+<bitmap xmlns:android="http://schemas.android.com/apk/res/android" android:src="@drawable/icon_art" android:gravity="fill" />
