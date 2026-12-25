@@ -97,7 +97,7 @@ else{float g=max(0.,1.-abs(vU.y)*14.)*pow(1.-abs(vU.x),2.)+exp(-d*d*22.)*1.4;o=v
 }`],
     // The movement disc and the plane of the sensors view.
     disc: [`uniform mat4 uVP;uniform vec3 uAt;uniform float uR;out vec2 vU;void main(){vec2 c=vec2(gl_VertexID&1,(gl_VertexID>>1)&1)*2.-1.;vU=c;gl_Position=uVP*vec4(uAt+vec3(c.x,0,c.y)*uR,1.);}`,
-      `in vec2 vU;out vec4 o;uniform vec3 uCol;uniform float uA,uStep,uTime;void main(){float d=length(vU);if(d>1.)discard;float w=fwidth(d),g=d/uStep,r=abs(fract(g-.5)-.5)/fwidth(g);float a=(1.-min(r,1.))*.4+smoothstep(w*2.5,0.,1.-d-w*1.5)*1.;float an=atan(vU.y,vU.x)/6.28318*24.,k=abs(fract(an-.5)-.5)/fwidth(an);a+=(1.-min(k,1.))*.16*smoothstep(.04,.12,d);a+=.035+.05*pow(d,6.);o=vec4(uCol*a*uA,0.);}`],
+      `in vec2 vU;out vec4 o;uniform vec3 uCol;uniform float uA,uStep,uTime;void main(){float d=length(vU);if(d>1.)discard;float w=fwidth(d),g=d/uStep,r=abs(fract(g-.5)-.5)/fwidth(g);float a=(1.-min(r,1.))*.4*step(d,.95)+(1.-smoothstep(0.,w*1.6,abs(1.-d-w*2.)))*.62;float an=atan(vU.y,vU.x)/6.28318*24.,k=abs(fract(an-.5)-.5)/fwidth(an);a+=(1.-min(k,1.))*.16*smoothstep(.04,.12,d);a+=.035+.05*pow(d,6.);o=vec4(uCol*a*uA,0.);}`],
     // The skin of light inside a jump gate, and the hole at Charybdis.
     pool: [`uniform mat4 uVP;uniform vec3 uAt,uX,uY;uniform float uR;out vec2 vU;void main(){vec2 c=vec2(gl_VertexID&1,(gl_VertexID>>1)&1)*2.-1.;vU=c;gl_Position=uVP*vec4(uAt+(uX*c.x+uY*c.y)*uR,1.);}`,
       `in vec2 vU;out vec4 o;uniform float uTime,uA,uKind;uniform vec3 uCol;${noise}void main(){float d=length(vU);if(d>1.)discard;float a=atan(vU.y,vU.x);
