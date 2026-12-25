@@ -51,7 +51,7 @@
     // Why something can't be built, or '' when it can.
     why(side, type) {
       const p = this.sides[side], d = T[type]; if (!this.hub(side)) return 'The mothership is gone'; if (d.need && !p.up[d.need]) return 'Needs the ' + K.TECH[d.need].name.toLowerCase();
-      if (d.max && this.count(side, type) + p.queue.filter((q) => q.type === type).length >= d.max) return `No more than ${d.max} of these`; if (this.crew(side) + d.crew > p.cap) return 'Not enough command points'; if (p.ore < d.cost) return 'Not enough ore'; return '';
+      if (d.max && this.count(side, type) + p.queue.filter((q) => q.type === type).length >= d.max) return `No more than ${d.max} of these`; if (this.crew(side) + d.crew > p.cap) return 'Not enough crew'; if (p.ore < d.cost) return 'Not enough ore'; return '';
     }
     whyTech(side, id) { const p = this.sides[side], t = K.TECH[id], n = p.up[id]; if (!this.hub(side)) return 'The mothership is gone'; if (n >= t.max) return 'Done'; if (p.lab.some((q) => q.id === id)) return 'Already being worked on'; if (t.need && !p.up[t.need]) return 'Needs the ' + K.TECH[t.need].name.toLowerCase(); if (p.ore < t.cost[n]) return 'Not enough ore'; return ''; }
     cmd(side, c) {
