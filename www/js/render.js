@@ -177,7 +177,7 @@
       G.onto(to, w, h); G.use(this.prog('grade'), { uT: this.main, uB: g[0], uTime: this.time, uDim: view.dim ?? 1, uTint: this.S.tint, uAlpha: to ? 1 : 0 }); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.bindVertexArray(null);
     }
     // Lower the sharpness when a phone can't keep up, and raise it again when it can.
-    pace(dt) { if (dt <= 0 || dt > 0.09 || document.hidden) return; this.avg = (this.avg || 0.016) * 0.96 + dt * 0.04; this.wait = (this.wait || 0) + dt; if (this.wait < 2.5) return; if (this.avg > 0.026 && this.res > 0.5) { this.res = Math.max(0.5, this.res - 0.12); this.wait = 0; this.resize(); } else if (this.avg < 0.0172 && this.res < 1 && this.wait > 12) { this.res = Math.min(1, this.res + 0.1); this.wait = 0; this.resize(); } }
+    pace(dt) { if (dt <= 0 || dt > 0.09 || document.hidden) return; this.avg = (this.avg || 0.016) * 0.96 + dt * 0.04; this.wait = (this.wait || 0) + dt; if (this.wait < 2.5) return; if (this.avg > 0.026 && this.res > 0.64) { this.res = Math.max(0.64, this.res - 0.12); this.wait = 0; this.resize(); } else if (this.avg < 0.0172 && this.res < 1 && this.wait > 12) { this.res = Math.min(1, this.res + 0.1); this.wait = 0; this.resize(); } }
     // Pictures of every ship, for the buttons.
     portraits(list, W = 300, H = 188) {
       const G = this.G, gl = this.gl, c = { ...this.cam }, keep = { w: this.w, h: this.h, main: this.main, glow: this.glow, shR: this.shR, time: this.time }, out = {}; this.main = null; this.glow = null; this.buffers(W * 2, H * 2); const to = G.target(W * 2, H * 2); this.w = W; this.h = H; this.shR = 0; this.shake = 0;
