@@ -1,0 +1,9 @@
+<!DOCTYPE html><meta charset="utf-8"><title>Shipyard</title><style>body{margin:0;background:#000}canvas{width:100vw;height:100vh;display:block}</style><canvas id="c"></canvas>
+<script src="../js/gl.js"></script><script src="../js/hulls.js"></script><script src="../js/data.js"></script><script src="../js/shaders.js"></script><script src="../js/sim.js"></script><script src="../js/ai.js"></script><script src="../js/render.js"></script>
+<script>
+// A bench for looking at models: show.html?l=i_lance,s_lance&sky=ember&yaw=0.9&pitch=0.3&d=2.6
+const q=new URLSearchParams(location.search),R=new K.Renderer(document.getElementById('c'),q.get('q')||'high'),l=(q.get('l')||'i_mothership').split(','),sim={ships:[],rocks:[],missiles:[],beams:[],props:[],sides:[],belts:[],seed:1,sky:q.get('sky')||'harbour',get(){}};R.load(sim);
+let w=0,far=0;for(const n of l){const h=K.HULLS[n],s=(h.hi[0]-h.lo[0])/2;w+=s;sim.props.push({model:n,x:w,y:0,z:0,q:[0,0,0,1],pal:n[0]==='i'?0:n[0]==='s'?1:2});w+=s*1.25;for(const g of h.guns)if(g.t)sim.props.push({model:'x_turret_'+g.t,x:w-s*1.25+g.p[0],y:g.p[1],z:g.p[2],q:g.up>0?[0,0,0,1]:[0,0,1,0],pal:n[0]==='i'?0:1,k:g.t==='light'?Math.min(3.6,Math.max(.85,h.far/22)):Math.min(2.6,Math.max(.95,h.far/85))});far=Math.max(far,h.far);}
+const c=R.cam;c.fov=.6;R.look(w/2,0,0,1);c.yaw=c.tyaw=+(q.get('yaw')||.8);c.pitch=c.tpitch=+(q.get('pitch')||.3);c.dist=c.tdist=+(q.get('d')||2.6)*Math.max(far,w*.55);
+R.pace=()=>{};R.seen=()=>true;const f=()=>{R.draw(sim,1,0.016,{bare:true});requestAnimationFrame(f)};f();document.title='ready';
+</script>
