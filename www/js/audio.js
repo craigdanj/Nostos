@@ -1,0 +1,47 @@
+// Every sound is synthesised as it plays, and the music writes itself: slow chords when it is quiet, drums when it is not.
+(function (K) {
+  let ac = null, out, sfx, mus, verb, noise, last = {}, asleep = false, on = false, mood = 0, want = 0, bar = 0, at = 0; const load = (k, d) => { try { const v = parseFloat(localStorage.getItem('nostos.' + k)); return v >= 0 ? v : d; } catch { return d; } }, keep = (k, v) => { try { localStorage.setItem('nostos.' + k, v); } catch { /* fine */ } }; let vol = load('sound', 0.7), mv = load('music', 0.6);
+  const A = K.audio = {
+    get volume() { return vol; }, set volume(v) { vol = v; if (sfx) sfx.gain.value = v * 0.55; keep('sound', v); }, get music() { return mv; }, set music(v) { mv = v; if (mus) mus.gain.value = v * 0.5; keep('music', v); },
+    unlock() {
+      if (ac) { if (ac.state === 'suspended' && !asleep) ac.resume(); return; } const C = window.AudioContext || window.webkitAudioContext; if (!C) return; ac = new C(); out = ac.createDynamicsCompressor(); out.threshold.value = -16; out.ratio.value = 5; out.connect(ac.destination); sfx = ac.createGain(); sfx.gain.value = vol * 0.55; sfx.connect(out); mus = ac.createGain(); mus.gain.value = mv * 0.5; mus.connect(out);
+      noise = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      const n = ac.sampleRate * 3.6 | 0, b = ac.createBuffer(2, n, ac.sampleRate); for (let c = 0; c < 2; c++) { const q = b.getChannelData(c); let l = 0; for (let i = 0; i < n; i++) { const t = i / n; l += (Math.random() * 2 - 1 - l) * (0.5 - t * 0.42); q[i] = l * (1 - t) ** 2.6; } } verb = ac.createConvolver(); verb.buffer = b; const vg = ac.createGain(); vg.gain.value = 1.5; verb.connect(vg); vg.connect(mus); const vs = ac.createGain(); vs.gain.value = 0.35; A.space = vs; vs.connect(verb); at = ac.currentTime + 0.2; if (asleep) ac.suspend();
+    },
+    sleep(v) { asleep = v; if (ac) { if (v) ac.suspend(); else ac.resume(); } },
+    // How tense it is, from 0 to 1.
+    mood(v) { want = v; }, tune(v) { on = v; },
+    // Called every frame: writes the next bar just before it is needed.
+    tick() { if (!ac || ac.state !== 'running') return; if (at < ac.currentTime) at = ac.currentTime + 0.05; if (at - ac.currentTime > 0.35) return; mood += (want - mood) * 0.45; if (on && mv > 0) write(at, bar); bar++; at += BAR; },
+    play(name, v = 1, pan = 0) { if (!ac || vol <= 0 || v < 0.03) return; const t = ac.currentTime, s = SOUNDS[name]; if (!s || t - (last[name] || -1) < (s.gap || 0.04)) return; last[name] = t; const g = ac.createGain(); g.gain.value = v; const p = ac.createStereoPanner(); p.pan.value = Math.max(-0.8, Math.min(0.8, pan)); g.connect(p); p.connect(sfx); s.f(t, g); },
+  };
+  const env = (t, to, peak, len, a = 0.002) => { const g = ac.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + len); g.connect(to); return g; };
+  const hiss = (t, to, peak, len, f0, f1, type = 'lowpass', q = 0.8, a = 0.002) => { const n = ac.createBufferSource(); n.buffer = noise; n.loop = true; const f = ac.createBiquadFilter(); f.type = type; f.Q.value = q; f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + len); n.connect(f); f.connect(env(t, to, peak, len, a)); n.start(t, Math.random() * 0.8); n.stop(t + len); };
+  const tone = (t, to, peak, len, f0, f1, type = 'sine', a = 0.002) => { const o = ac.createOscillator(); o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + len); o.connect(env(t, to, peak, len, a)); o.start(t); o.stop(t + len); };
+  // ---- music ---- D minor, eight bars round. Notes are half steps from D2.
+  const BAR = 3.6, hz = (n) => 73.42 * 2 ** (n / 12), CHORDS = [[0, 7, 12, 15, 19], [-4, 8, 12, 15, 20], [3, 10, 15, 19, 22], [-2, 10, 14, 17, 22], [0, 7, 14, 15, 19], [5, 8, 12, 17, 20], [-4, 8, 12, 15, 19], [-5, 7, 11, 14, 19]], TUNE = [24, 26, 27, 31, 29, 27, 26, 24, 22, 19]; let step = 3;
+  function pad(t, f, v, len, cut) { const g = ac.createGain(), q = ac.createBiquadFilter(); q.type = 'lowpass'; q.frequency.setValueAtTime(cut * 0.5, t); q.frequency.linearRampToValueAtTime(cut, t + len * 0.5); q.frequency.linearRampToValueAtTime(cut * 0.4, t + len); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + len * 0.35); g.gain.linearRampToValueAtTime(0, t + len); q.connect(g); g.connect(mus); g.connect(verb); for (const d of [-6, 5]) { const o = ac.createOscillator(); o.type = 'sawtooth'; o.frequency.value = f; o.detune.value = d; o.connect(q); o.start(t); o.stop(t + len); } }
+  function voice(t, f, v, len) { const o = ac.createOscillator(), w = ac.createOscillator(), wg = ac.createGain(), g = ac.createGain(), b = ac.createBiquadFilter(); o.type = 'triangle'; o.frequency.setValueAtTime(f * 0.985, t); o.frequency.linearRampToValueAtTime(f, t + 0.25); w.frequency.value = 5; wg.gain.setValueAtTime(0, t); wg.gain.linearRampToValueAtTime(f * 0.011, t + len * 0.6); w.connect(wg); wg.connect(o.frequency); b.type = 'bandpass'; b.frequency.value = 900; b.Q.value = 0.6; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + len * 0.3); g.gain.linearRampToValueAtTime(0, t + len); o.connect(b); b.connect(g); g.connect(verb); const dry = ac.createGain(); dry.gain.value = 0.35; g.connect(dry); dry.connect(mus); for (const n of [o, w]) { n.start(t); n.stop(t + len); } }
+  function drum(t, v, f = 62) { tone(t, mus, v, 0.55, f * 1.9, f * 0.55); hiss(t, mus, v * 0.4, 0.12, 900, 120); tone(t, verb, v * 0.25, 0.4, f * 1.6, f * 0.6); }
+  function write(t, n) {
+    const c = CHORDS[(n >> 1) % 8], calm = 1 - mood; if (n % 2 === 0) { pad(t, hz(c[0]) / (c[0] > 2 ? 2 : 1), 0.085, BAR * 2.25, 300 + mood * 700); for (let i = 1; i < 5; i++) pad(t + i * 0.12, hz(c[i]), 0.026, BAR * 2.2, 700 + mood * 1100); }
+    if (calm > 0.35 && n % 4 > 0 && Math.random() < 0.62) { const k = Math.random() < 0.5 ? 1 : 2; let q = t + BAR * 0.12; for (let i = 0; i < k; i++) { step = Math.max(0, Math.min(TUNE.length - 1, step + (Math.random() * 5 | 0) - 2)); const near = TUNE[step], len = BAR * (0.45 + Math.random() * 0.4); voice(q, hz(near), 0.15 * calm, len + 0.6); q += len; } }
+    if (mood > 0.22) { const e = BAR / 16, v = Math.min(1, mood * 1.2), hits = mood > 0.6 ? [0, 3, 6, 8, 11, 12, 14] : [0, 6, 8, 14]; for (const h of hits) drum(t + h * e, 0.34 * v * (h % 8 === 0 ? 1 : 0.6), h % 8 === 0 ? 55 : 74); for (let i = 0; i < 16; i += mood > 0.6 ? 1 : 2) { const f = hz(c[i % 4 === 0 ? 0 : i % 3 === 0 ? 2 : 1] + 12), o = env(t + i * e, mus, 0.05 * v * (i % 4 ? 0.7 : 1), 0.2), q = ac.createBiquadFilter(); q.type = 'lowpass'; q.frequency.value = 500 + 1300 * mood; q.connect(o); const s = ac.createOscillator(); s.type = 'sawtooth'; s.frequency.value = f; s.connect(q); s.start(t + i * e); s.stop(t + i * e + 0.2); } }
+  }
+  // ---- effects ----
+  const R = () => 0.92 + Math.random() * 0.16;
+  const SOUNDS = {
+    gun: { gap: 0.055, f(t, g) { hiss(t, g, 0.22, 0.07, 3600 * R(), 600); tone(t, g, 0.12, 0.05, 320 * R(), 90, 'square'); } },
+    heavy: { gap: 0.09, f(t, g) { hiss(t, g, 0.7, 0.4, 1200 * R(), 90); tone(t, g, 0.8, 0.35, 120 * R(), 32); } },
+    launch: { gap: 0.09, f(t, g) { hiss(t, g, 0.3, 0.5, 700 * R(), 2600, 'bandpass', 1.2, 0.03); } },
+    beam: { gap: 0.12, f(t, g) { tone(t, g, 0.2, 1.5, 96 * R(), 88, 'sawtooth', 0.12); tone(t, g, 0.11, 1.4, 388 * R(), 372, 'sawtooth', 0.1); hiss(t, g, 0.18, 1.3, 2600, 1500, 'bandpass', 3, 0.12); } },
+    boom: { gap: 0.07, f(t, g) { hiss(t, g, 0.7, 0.7, 1200 * R(), 60); tone(t, g, 0.6, 0.5, 96, 26); } },
+    big: { gap: 0.4, f(t, g) { hiss(t, g, 1, 2.8, 800, 34); tone(t, g, 1, 1.9, 64, 17); hiss(t + 0.15, g, 0.5, 1.4, 2600, 90); } },
+    warp: { gap: 0.3, f(t, g) { tone(t, g, 0.4, 1.7, 46, 210, 'sawtooth', 0.6); hiss(t, g, 0.5, 1.8, 200, 4200, 'bandpass', 1.6, 0.9); tone(t + 1.45, g, 0.7, 0.9, 140, 28); } },
+    web: { gap: 0.2, f(t, g) { tone(t, g, 0.16, 0.6, 900, 180, 'triangle'); tone(t, g, 0.1, 0.6, 640, 130, 'sawtooth'); } },
+    select: { f(t, g) { tone(t, g, 0.1, 0.06, 780, 900, 'triangle'); } }, order: { f(t, g) { tone(t, g, 0.1, 0.06, 560, 540, 'triangle'); tone(t + 0.055, g, 0.1, 0.09, 840, 820, 'triangle'); } }, attack: { f(t, g) { tone(t, g, 0.13, 0.08, 430, 350, 'square'); tone(t + 0.07, g, 0.11, 0.1, 320, 250, 'square'); } }, click: { f(t, g) { tone(t, g, 0.09, 0.04, 1100, 860, 'triangle'); } },
+    error: { gap: 0.3, f(t, g) { tone(t, g, 0.13, 0.12, 210, 190, 'square'); tone(t + 0.11, g, 0.13, 0.15, 160, 150, 'square'); } }, ready: { gap: 0.3, f(t, g) { tone(t, g, 0.1, 0.12, 660, 660, 'triangle'); tone(t + 0.1, g, 0.1, 0.22, 990, 990, 'triangle'); } }, radio: { gap: 1, f(t, g) { hiss(t, g, 0.12, 0.12, 2400, 1900, 'bandpass', 5); tone(t + 0.1, g, 0.07, 0.08, 1320, 1320); } },
+    alert: { gap: 2, f(t, g) { for (let i = 0; i < 2; i++) { tone(t + i * 0.34, g, 0.2, 0.3, 620, 465, 'sawtooth', 0.02); } } }, goal: { gap: 0.5, f(t, g) { [294, 440, 587].forEach((f, i) => tone(t + i * 0.11, g, 0.15, 0.6, f, f, 'triangle')); } },
+    win: { f(t, g) { [294, 370, 440, 587, 740].forEach((f, i) => tone(t + i * 0.2, g, 0.2, 1.6, f, f, 'triangle', 0.03)); } }, lose: { f(t, g) { [294, 277, 220, 147].forEach((f, i) => tone(t + i * 0.34, g, 0.22, 1.4, f, f * 0.98, 'triangle', 0.03)); } },
+  };
+})(globalThis.K);
