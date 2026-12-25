@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Nostos</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-screen="load">
+<canvas id="view"></canvas><canvas id="marks"></canvas>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="logo" viewBox="-4 -6 506 92"><g fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="square" stroke-linejoin="miter"><path d="M0 80V0L56 80V0"/><path d="M212 13C200-3 166-3 166 20C166 45 214 35 214 60C214 84 176 84 163 66"/><path d="M240 0H306M273 0V80"/><circle cx="370" cy="40" r="40"/><path d="M486 13C474-3 440-3 440 20C440 45 488 35 488 60C488 84 450 84 437 66"/></g><circle cx="112" cy="40" r="40" fill="currentColor"/><circle cx="118" cy="37" r="36" fill="var(--hole,#05070c)"/></symbol>
+</defs></svg>
+
+<div id="hud">
+  <div id="tl"><h2 id="place"></h2><p id="purse"><b id="ore">0</b> ore <span id="gain"></span><i></i><b id="crew">0</b> fleet</p><ul id="goals"></ul></div>
+  <div id="left"><button id="buildb"><svg viewBox="0 0 24 24"><path d="M4 20V9l8-5 8 5v11M8 20v-6h8v6M12 4v6"/></svg><span>Build</span></button><button id="labb"><svg viewBox="0 0 24 24"><path d="M12 3v5M12 16v5M3 12h5M16 12h5"/><circle cx="12" cy="12" r="4"/></svg><span>Refit</span></button><div id="queue"></div></div>
+  <div id="tr"><button id="sensors" aria-label="Sensors view"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><path d="M12 3v18M3 12h18"/></svg></button><button id="speed" aria-label="Game speed">1×</button><button id="pauseb" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button></div>
+  <div id="mid"><div id="target" hidden></div><div id="radio" aria-live="polite" hidden></div><div id="log" aria-live="polite"></div><button id="jump" hidden>Jump</button></div>
+  <div id="over"><div id="tabs" role="tablist"><button role="tab" data-t="fleet">Fleet</button><button role="tab" data-t="foes">Hostile</button><button role="tab" data-t="space">Space</button></div><div id="rows"></div></div>
+  <div id="sel" hidden></div>
+  <div id="acts"></div>
+  <div id="yard" hidden><header><h3 id="yardt"></h3><button id="yardx" aria-label="Close">✕</button></header><div id="cards"></div></div>
+  <div id="tip" hidden><p id="tipt"></p><button id="tipx">Got it</button></div>
+</div>
+
+<section id="load"><svg class="logo"><use href="#logo"/></svg><div id="loadb" role="progressbar" aria-label="Loading"><i></i></div></section>
+
+<section id="menu">
+  <div class="col"><svg class="logo" role="img" aria-label="Nostos"><use href="#logo"/></svg><p class="lead">The war is over. Bring them home.</p>
+    <nav><button id="mgo" class="big">Voyage<small id="mgon"></small></button><button id="mduel" class="big">Single battle<small>Mothership against mothership</small></button><button id="mset">Settings</button></nav></div>
+</section>
+
+<section id="chart">
+  <header><button class="back" data-to="menu">Back</button><h2>The way home</h2><div id="levels" class="pick" role="radiogroup" aria-label="Difficulty"></div></header>
+  <svg id="map" viewBox="0 0 1000 560" preserveAspectRatio="xMidYMid meet"></svg>
+  <aside id="stop"></aside>
+</section>
+
+<section id="duel">
+  <header><button class="back" data-to="menu">Back</button><h2>Single battle</h2></header>
+  <div class="cols"><div><h3>Your fleet</h3><div id="sides" class="pick tall" role="radiogroup" aria-label="Your fleet"></div></div><div><h3>Place</h3><div id="maps" class="pick tall" role="radiogroup" aria-label="Place"></div></div><div><h3>Opponent</h3><div id="dlevels" class="pick tall" role="radiogroup" aria-label="Opponent"></div><button id="dgo" class="big">Begin</button></div></div>
+</section>
+
+<section id="pause" class="sheet"><div class="box"><h2>Paused</h2><p id="pausen"></p>
+  <div id="help"></div>
+  <div class="btns"><button id="resume" class="big">Resume</button><button id="pset">Settings</button><button id="retry">Restart</button><button id="quit">Leave battle</button></div></div></section>
+<section id="set" class="sheet"><div class="box"><h2>Settings</h2>
+  <label>Sound <input id="vol" type="range" min="0" max="1" step="0.05"></label><label>Music <input id="mus" type="range" min="0" max="1" step="0.05"></label>
+  <h3>Picture</h3><div id="quality" class="pick" role="radiogroup" aria-label="Picture quality"></div>
+  <div class="btns"><button id="setx" class="big">Done</button></div></div></section>
+<section id="done" class="sheet"><div class="box"><h1 id="donet"></h1><p id="donep"></p><table id="stats"></table><div class="btns"><button id="again" class="big"></button><button id="home">Main menu</button></div></div></section>
+<div id="turn"><p>Turn your phone sideways to play.</p></div>
+<div id="fail" hidden></div>
+
+<script src="js/gl.js"></script><script src="js/data.js"></script><script src="js/hulls.js"></script><script src="js/sim.js"></script><script src="js/ai.js"></script><script src="js/voyage.js"></script>
+<script src="js/shaders.js"></script><script src="js/render.js"></script><script src="js/audio.js"></script><script src="js/ui.js"></script><script src="js/main.js"></script>
+</body>
+</html>
