@@ -10,11 +10,12 @@ globalThis.K = globalThis.K || {};
   const KIN = [0.8, 1.15, 1], BEAM = [1.25, 0.95, 1], BLAST = [0.7, 1.2, 1.1];
   const W = {
     cannon: { look: 'bolt', at: '', dmg: 9, every: 0.4, range: 260, fly: 620, arc: 0.955, vs: [1.25, 0.75, 0.2, 0.09], layer: KIN },
-    torpedo: { look: 'missile', at: '', dmg: 105, every: 5.5, range: 420, fly: 230, arc: 0.9, vs: [0.1, 0.35, 1.05, 1.3], layer: BLAST, size: 1.3 },
+    torpedo: { look: 'missile', at: '', dmg: 98, every: 5.5, range: 420, fly: 230, arc: 0.9, vs: [0.1, 0.35, 1.05, 1.1], layer: BLAST, size: 1.3 },
     repeater: { look: 'bolt', at: 'light', dmg: 24, every: 0.5, range: 360, fly: 620, vs: [1.35, 1.0, 0.36, 0.15], layer: KIN },
     needler: { look: 'bolt', at: '', dmg: 16, every: 0.8, range: 380, fly: 620, arc: 0.7, vs: [0.7, 0.9, 0.6, 0.3], layer: KIN },
     flak: { look: 'bolt', at: 'light', dmg: 62, every: 0.55, range: 460, fly: 640, vs: [1.2, 1.25, 0.6, 0.35], layer: KIN },
     bow: { look: 'bolt', at: '', dmg: 110, every: 2.4, range: 560, fly: 560, arc: 0.9, size: 2.2, vs: [0.05, 0.5, 1.1, 0.9], layer: KIN },
+    bow2: { look: 'bolt', at: 'heavy', dmg: 160, every: 2.4, range: 760, fly: 600, size: 2.6, vs: [0.05, 0.4, 1, 0.9], layer: KIN },
     lance: { look: 'beam', at: '', dmg: 640, every: 6.5, range: 760, arc: 0.985, burn: 1.5, vs: [0.03, 0.25, 1.05, 1.45], layer: BEAM },
     popgun: { look: 'bolt', at: 'light', dmg: 14, every: 0.6, range: 380, fly: 620, vs: [1, 0.9, 0.4, 0.2], layer: KIN },
     heavy: { look: 'bolt', at: 'heavy', dmg: 300, every: 2.3, range: 840, fly: 620, size: 2.8, vs: [0.05, 0.45, 1.1, 1.0], layer: KIN },
@@ -39,13 +40,13 @@ globalThis.K = globalThis.K || {};
     destroyer: { role: 'Destroyer', cls: 3, wing: 1, crew: 11, cost: 1600, time: 52, hp: [1700, 3000, 2600], speed: 48, turn: 0.32, r: 72, see: 1300, w: [W.heavy, W.popgun, W.salvo], need: 'slip', sort: 8 },
     carrier: { role: 'Carrier', cls: 3, wing: 1, crew: 14, cost: 2100, time: 64, hp: [2800, 3800, 3800], speed: 42, turn: 0.26, r: 100, see: 1500, w: [W.screen], dock: true, need: 'slip', sort: 9, max: 2 },
     battlecruiser: { role: 'Battlecruiser', cls: 3, wing: 1, crew: 22, cost: 3600, time: 95, hp: [4600, 7600, 6400], speed: 38, turn: 0.22, r: 115, see: 1500, w: [W.battery, W.screen, W.prow], need: 'slip', sort: 10, act: 'siege' },
-    mothership: { role: 'Mothership', cls: 3, wing: 1, crew: 0, cost: 0, time: 0, hp: [9000, 14000, 16000], speed: 20, turn: 0.1, r: 190, see: 2000, w: [W.battery, W.screen], dock: true, hub: true, sort: 11 },
+    mothership: { role: 'Mothership', cls: 3, wing: 1, crew: 0, cost: 0, time: 0, hp: [6500, 9500, 10500], speed: 20, turn: 0.1, r: 190, see: 2000, w: [W.battery, W.screen], dock: true, hub: true, sort: 11 },
     // Found on the way, never built.
-    depot: { role: 'Supply depot', cls: 3, wing: 1, crew: 0, hp: [2600, 5200, 5200], speed: 0, turn: 0, r: 110, see: 1200, w: [W.heavy, W.popgun], still: true, model: 'x_depot', name: 'Supply depot', sort: 12 },
+    depot: { role: 'Supply depot', cls: 3, wing: 1, crew: 0, hp: [1200, 2400, 2400], speed: 0, turn: 0, r: 110, see: 1200, w: [W.bow2, W.popgun], still: true, model: 'x_depot', name: 'Supply depot', sort: 12 },
     siren: { role: 'Siren beacon', cls: 3, wing: 1, crew: 0, hp: [1500, 1600, 1600], speed: 0, turn: 0, r: 60, see: 1000, w: [], still: true, model: 'x_siren', name: 'Siren', sort: 12, charm: { range: 760, time: 11 } },
-    cyclops: { role: 'Fortress', cls: 3, wing: 1, crew: 0, hp: [5000, 10000, 9000], speed: 0, turn: 0.09, r: 160, see: 2400, w: [W.eye], still: true, model: 'x_cyclops', name: 'The Cyclops', sort: 12 },
+    cyclops: { role: 'Fortress', cls: 3, wing: 1, crew: 0, hp: [3500, 7500, 7000], speed: 0, turn: 0.09, r: 160, see: 2400, w: [W.eye], still: true, model: 'x_cyclops', name: 'The Cyclops', sort: 12 },
     scylla: { role: 'Fortress', cls: 3, wing: 1, crew: 0, hp: [6000, 9000, 9000], speed: 0, turn: 0.12, r: 130, see: 2000, w: [W.jaws], still: true, model: 'x_scylla', name: 'Scylla', sort: 12 },
-    lure: { role: 'Interdictor', cls: 3, wing: 1, crew: 0, hp: [2000, 2600, 2600], speed: 0, turn: 0, r: 110, see: 1200, w: [W.popgun], still: true, model: 'x_depot', name: 'Interdictor', sort: 12 },
+    pylon: { role: 'Shield pylon', cls: 3, wing: 1, crew: 0, hp: [2200, 3200, 3200], speed: 0, turn: 0, r: 100, see: 1200, w: [W.popgun], still: true, model: 'x_depot', name: 'Shield pylon', sort: 12 },
   };
   for (const k in D) { const d = D[k]; d.id = k; d.total = d.hp[0] + d.hp[1] + d.hp[2]; d.range = Math.max(0, ...d.w.map((w) => w.range)); d.reach = d.w.length ? d.w[0].range : 0; }
   K.BUILD = Object.values(D).filter((d) => d.cost).map((d) => d.id);
@@ -64,6 +65,7 @@ globalThis.K = globalThis.K || {};
     drive: { name: 'Drive tuning', note: 'Every ship is 10% faster', max: 2, cost: [400, 850], time: [28, 45] },
   };
   K.CREW = 100; // command points: the most a fleet can hold
+  K.SCOOP = 4; // ore a mothership makes from dust each second in a single battle, so that nobody is ever stuck
   K.STANCES = { hunt: { name: 'Hunt', note: 'Chase anything in sight' }, guard: { name: 'Guard', note: 'Fight what comes in range, then return' }, quiet: { name: 'Hold fire', note: 'Never shoot unless told to' } };
   K.FORMS = { wedge: { name: 'Wedge' }, wall: { name: 'Wall' }, sphere: { name: 'Sphere' } };
 
@@ -103,12 +105,12 @@ globalThis.K = globalThis.K || {};
     ember: { name: 'Ember Veil', note: 'Rich belts beside each fleet, one good field between them', sky: 'ember', start: [-2500, 0, -900], belts: [[-2350, -120, 250, 9, 1500, 420], [-1300, 180, -1750, 7, 1500, 380]], mid: [[0, 0, 0, 10, 2400, 520]] },
     harbour: { name: 'Cold Harbour', note: 'Three open lanes, and belts far from help', sky: 'harbour', start: [-2700, 0, 0], belts: [[-2500, 260, -1100, 8, 1500, 400], [-900, -350, 1700, 8, 1900, 420]], mid: [[0, 420, 0, 6, 2600, 380]] },
     ring: { name: 'Broken Ring', note: 'A thick band of rubble to hide and fight in', sky: 'ring', start: [-2300, 0, -1500], belts: [[-1900, 0, -300, 9, 1400, 460], [-600, 60, -1500, 8, 1700, 460]], mid: [[-350, -80, 350, 7, 2000, 420], [350, 80, -350, 7, 2000, 420]], rubble: 2.4 },
-    deep: { name: 'The Deep', note: 'Close quarters and little ore. Strike early', sky: 'deep', start: [-1800, 0, 300], belts: [[-1750, 220, -600, 8, 1200, 360]], mid: [[0, -250, 0, 8, 1800, 460]] },
+    deep: { name: 'The Deep', note: 'Close quarters and little ore. Strike early', sky: 'deep', start: [-1800, 0, 300], belts: [[-1750, 220, -600, 8, 1700, 360]], mid: [[0, -250, 0, 9, 2400, 460]] },
   };
   // How good the computer is. ore: extra income. wait: seconds before its first attack. push: how big an attack it wants.
   K.LEVELS = {
-    calm: { name: 'Fair winds', note: 'Slow to build and slow to attack', ore: 0.75, wait: 300, push: 26, miners: 5, think: 2.4, tech: 0.6 },
-    fair: { name: 'Open sea', note: 'A steady opponent', ore: 1, wait: 210, push: 32, miners: 7, think: 1.4, tech: 1 },
-    rough: { name: 'Wrath of Poseidon', note: 'Quick, greedy, and paid 30% more', ore: 1.3, wait: 160, push: 40, miners: 9, think: 0.8, tech: 1.3 },
+    calm: { name: 'Fair winds', note: 'Slow to build and slow to attack', ore: 0.75, wait: 280, push: 24, miners: 5, think: 2.4, tech: 0.6 },
+    fair: { name: 'Open sea', note: 'A steady opponent', ore: 1, wait: 190, push: 30, miners: 7, think: 1.4, tech: 1 },
+    rough: { name: 'Wrath of Poseidon', note: 'Quick, greedy, and paid 30% more', ore: 1.3, wait: 140, push: 36, miners: 9, think: 0.8, tech: 1.3 },
   };
 })(globalThis.K);

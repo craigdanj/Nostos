@@ -8,7 +8,7 @@
     constructor({ sides, seed = 1, map = null, sky = 'ember', env = {}, belts = null, start = null }) {
       this.rnd = K.random(seed * 7919 + 13); this.seed = seed; this.map = map ? K.MAPS[map] : null; this.sky = this.map ? this.map.sky : sky; this.env = env;
       this.tick = 0; this.time = 0; this.nextId = 1; this.byId = new Map(); this.ships = []; this.rocks = []; this.flying = []; this.missiles = []; this.beams = []; this.events = []; this.belts = []; this.winner = null; this.how = ''; this.wings = 0; this.solid = [];
-      this.sides = sides.map((p, id) => ({ id, ore: 1000, up: {}, queue: [], lab: [], hub: 0, income: 1, stats: { ore: 0, built: 0, lost: 0, killed: 0 }, ...p, f: K.SIDES[p.faction] })); for (const p of this.sides) for (const k in K.TECH) p.up[k] = p.up[k] || 0;
+      this.sides = sides.map((p, id) => ({ id, ore: 1000, up: {}, queue: [], lab: [], hub: 0, income: 1, cap: K.CREW, stats: { ore: 0, built: 0, lost: 0, killed: 0 }, ...p, f: K.SIDES[p.faction] })); for (const p of this.sides) for (const k in K.TECH) p.up[k] = p.up[k] || 0;
       const m = this.map;
       if (m) { for (const b of m.belts) for (const k of [1, -1]) this.belt([b[0] * k, b[1], b[2] * k], b[3], b[4], b[5]); for (const b of m.mid) this.belt(b, b[3], b[4], b[5]); }
       if (belts) for (const b of belts) this.belt(b, b[3], b[4], b[5]);
@@ -51,7 +51,7 @@
     // Why something can't be built, or '' when it can.
     why(side, type) {
       const p = this.sides[side], d = T[type]; if (!this.hub(side)) return 'The mothership is gone'; if (d.need && !p.up[d.need]) return 'Needs the ' + K.TECH[d.need].name.toLowerCase();
-      if (d.max && this.count(side, type) + p.queue.filter((q) => q.type === type).length >= d.max) return `No more than ${d.max} of these`; if (this.crew(side) + d.crew > K.CREW) return 'Not enough command points'; if (p.ore < d.cost) return 'Not enough ore'; return '';
+      if (d.max && this.count(side, type) + p.queue.filter((q) => q.type === type).length >= d.max) return `No more than ${d.max} of these`; if (this.crew(side) + d.crew > p.cap) return 'Not enough command points'; if (p.ore < d.cost) return 'Not enough ore'; return '';
     }
     whyTech(side, id) { const p = this.sides[side], t = K.TECH[id], n = p.up[id]; if (!this.hub(side)) return 'The mothership is gone'; if (n >= t.max) return 'Done'; if (p.lab.some((q) => q.id === id)) return 'Already being worked on'; if (t.need && !p.up[t.need]) return 'Needs the ' + K.TECH[t.need].name.toLowerCase(); if (p.ore < t.cost[n]) return 'Not enough ore'; return ''; }
     cmd(side, c) {
@@ -94,7 +94,7 @@
       if (this.tick % 8 === 0) this.look();
       if (this.tick % 10 === 1) this.solid = [...this.rocks.filter((r) => r.kind === 'rock'), ...L.filter((s) => s.d.cls === 3 && !s.in)];
       for (const p of this.sides) this.make(p);
-      for (let i = 0; i < L.length; i++) { const s = L[i]; if (s.warp > 0) { s.warp -= DT; continue; } if (s.in) { this.berth(s); continue; } this.care(s); this.think(s); this.fly(s); this.shoot(s); }
+      for (let i = 0; i < L.length; i++) { const s = L[i]; if (s.warp > 0) { s.warp = Math.max(0, s.warp - DT); continue; } if (s.in) { this.berth(s); continue; } this.care(s); this.think(s); this.fly(s); this.shoot(s); }
       this.part(); this.strike(); if (this.script) this.script.step(this);
       if (this.dead) { this.ships = L.filter((s) => !s.gone); this.dead = false; }
       this.rocks = this.rocks.filter((r) => { if (r.ore > 0 || r.kind === 'relic') return true; this.byId.delete(r.id); this.ev('spent', { x: r.x, y: r.y, z: r.z, r: r.r }); return false; });
@@ -103,7 +103,7 @@
     // Who can see whom.
     look() { for (const s of this.ships) { s.seen = 1 << s.side; if (s.d.still && this.env.known) s.seen = 3; } for (const a of this.ships) { if (a.warp > 0 || a.in) continue; for (const b of this.ships) if (b.side !== a.side && !(b.seen >> a.side & 1) && near(a, b) < a.d.see * (b.d.cls === 3 ? 1.35 : 1)) b.seen |= 1 << a.side; } }
     make(p) {
-      const hub = this.hub(p.id); if (!hub || hub.warp > 0) return; const wing2 = this.ships.find((s) => s.side === p.id && s.type === 'carrier' && !s.warp); for (const q of p.queue) q.on = false;
+      const hub = this.hub(p.id); if (!hub || hub.warp > 0) return; { const n = K.SCOOP * (this.map ? 1 : 0.5) * DT * p.income; p.ore += n; p.stats.ore += n; } const wing2 = this.ships.find((s) => s.side === p.id && s.type === 'carrier' && !s.warp); for (const q of p.queue) q.on = false;
       const run = (q, from) => { if (!q) return; q.on = true; q.t += DT; if (q.t < T[q.type].time) return; p.queue.splice(p.queue.indexOf(q), 1); this.launch(from, q.type); p.stats.built++; };
       run(p.queue[0], hub); if (wing2) run(p.queue.find((q) => !q.on && T[q.type].cls < 2), wing2);
       const l = p.lab[0]; if (l && (l.t += DT) >= K.TECH[l.id].time[p.up[l.id]]) { p.lab.shift(); p.up[l.id]++; for (const s of this.ships) if (s.side === p.id) this.fit(s); this.ev('tech', { side: p.id, id: l.id }); }
@@ -237,7 +237,7 @@
     }
     // Shields first, then armour, then the hull.
     harm(t, dmg, w, by, side) {
-      if (this.env.safe === t.side) return; dmg *= w.vs[t.d.cls]; t.hurt = this.time; let hit = -1; for (let i = 0; i < 3 && dmg > 0; i++) { if (t.hp[i] <= 0) continue; const k = w.layer[i], n = Math.min(t.hp[i], dmg * k); t.hp[i] -= n; dmg -= n / k; if (hit < 0) hit = i; } this.ev('hit', { id: t.id, by, layer: hit, w });
+      if (this.env.safe === t.side) return; if (t.ward) { this.ev('hit', { id: t.id, by, layer: 0, w }); return; } dmg *= w.vs[t.d.cls]; t.hurt = this.time; let hit = -1; for (let i = 0; i < 3 && dmg > 0; i++) { if (t.hp[i] <= 0) continue; const k = w.layer[i], n = Math.min(t.hp[i], dmg * k); t.hp[i] -= n; dmg -= n / k; if (hit < 0) hit = i; } this.ev('hit', { id: t.id, by, layer: hit, w });
       const a = this.get(by); if (a && !a.gone && !t.o && t.stance !== 'quiet' && t.d.w.length && !t.d.hub && !t.d.still && a.side !== t.side && a.seen >> t.side & 1) t.o = { k: 'attack', id: a.id, auto: true };
       if (t.hp[2] <= 0) this.kill(t, side);
     }
